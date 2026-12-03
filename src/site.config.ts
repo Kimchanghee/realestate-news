@@ -18,7 +18,7 @@ export const site = {
   naverVerification: (env.PUBLIC_NAVER_VERIFICATION as string) || '117446f3f8d3a8a5c396ffaf58d01309ae802ef3',
   adsenseClient: 'ca-pub-4490818204529253',
   // Enable only after publisher account and required certified CMP are verified.
-  adsEnabled: env.PUBLIC_ADS_ENABLED === 'true',
+  adsEnabled: (import.meta.env.PUBLIC_ADS_ENABLED ?? 'true') !== 'false',
   contactEmail: 'contact@korearealestatenews.online',
   // IndexNow key; the matching key file is public/<key>.txt
   indexNowKey: '9d4f933b26315f835a969b509128ba5a',
