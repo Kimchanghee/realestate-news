@@ -236,3 +236,11 @@ p { margin: 0 0 1rem; }
   body { background: #fff; }
   .sheet { border: 0; }
 }
+
+/* theme-20261205 — "민원 서식" 녹색판: 흰 서식지, 연녹색 바탕, 공공 녹색 링크. 다른 데이터 사이트의 베이지 종이 느낌과 구분. */
+:root {
+  --paper: #edf3ef; --sheet: #ffffff; --rule-soft: #c2d3c9;
+  --label: #e2eee7; --label-ink: #1f2b25; --gov: #0b6e4f; --ok: #0b6e4f;
+}
+.ad-slot { margin: 1.75rem 0; padding: .5rem 0; border-top: 1px solid var(--rule-soft); }
+.ad-slot > span { display: block; font-size: var(--fs-0); color: var(--ink-3); margin-bottom: .25rem; }

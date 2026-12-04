@@ -53,8 +53,9 @@ const ld = [
     {tool && (
       <p class="notice">바로 계산하기: <a href={tool.path}>{tool.title}</a> — {tool.question}</p>
     )}
+    <AdSlot id="guide-top" />
     <Content />
-    <AdSlot id="guide-end" />
+    <AdSlot id="guide-mid" />
     <section aria-labelledby="src-h">
       <h2 id="src-h">출처</h2>
       <ol class="sources" data-sources>
@@ -62,6 +63,7 @@ const ld = [
       </ol>
       <p class="changelog">{g.changelog ?? `${g.updated} 작성·원문 대조.`} 법령과 고시는 바뀔 수 있으니 계약·신고 전 원문을 확인하세요.</p>
     </section>
+    <AdSlot id="guide-end" />
     {g.faq.length > 0 && <Faq faq={g.faq} />}
     <Related links={links} />
   </article>

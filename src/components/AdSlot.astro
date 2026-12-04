@@ -2,7 +2,7 @@
 // Reserved, fixed-height in-content ad unit (no layout shift). Renders only when the owner configures a
 // real AdSense ad-slot ID in site.config.ts `adSlots` AND ads are enabled (PUBLIC_ADS_ENABLED=true); otherwise nothing renders.
 import { site } from '../site.config.ts';
-interface Props { id: 'calc-below' | 'guide-mid' | 'guide-end' }
+interface Props { id: 'calc-below' | 'guide-top' | 'guide-mid' | 'guide-end' | 'home-mid' }
 const { id } = Astro.props;
 const slot = (site.adSlots as Record<string, string>)[id] ?? '';
 ---
