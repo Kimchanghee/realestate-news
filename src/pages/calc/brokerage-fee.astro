@@ -4,6 +4,7 @@ import Crumbs from '../../components/Crumbs.astro';
 import Basis from '../../components/Basis.astro';
 import Faq from '../../components/Faq.astro';
 import Related from '../../components/Related.astro';
+import CalcNext from '../../components/CalcNext.astro';
 import MoneyField from '../../components/MoneyField.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { calcBrokerage } from '../../lib/calc/brokerage.ts';
@@ -117,6 +118,7 @@ const ld = [
         <Basis items={[basis.brokerage]} extra="오피스텔 외 주택 이외 중개대상물은 0.9% 이내에서 협의합니다." />
       </div>
     </div>
+    <CalcNext tool="brokerage_fee" path={path} />
   </article>
 
   <AdSlot id="calc-below" />

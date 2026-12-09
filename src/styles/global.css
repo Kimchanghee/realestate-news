@@ -313,3 +313,43 @@ figure.nw-chart { margin: 1.6rem 0; }
 figure.nw-chart img { display: block; width: 100%; height: auto; border-radius: 2px; }
 figure.nw-chart figcaption { margin-top: .45rem; font: 500 .8rem/1.5 var(--sans, system-ui, sans-serif); color: var(--ink-3, #5d6069); }
 @media (max-width: 640px) { figure.nw-chart { margin: 1.1rem 0; } }
+
+/* 2026-12-09: 다음 계산·내 계산 기록·오늘 바뀐 것·청약 일정 */
+.next, .cmp-box { grid-column: 1 / -1; margin-top: 1.4rem; border: 1px solid var(--rule); background: #fff; padding: 0.9rem 1rem; }
+.cmp-box + .next { margin-top: 0.8rem; }
+.next-h { font-family: var(--serif); font-weight: 700; font-size: var(--fs-1); letter-spacing: 0.2em; margin: 0 0 0.5rem; }
+.next-sub { font-size: var(--fs-0); font-weight: 600; color: var(--ink-2); margin: 0.9rem 0 0.35rem; }
+.next-sub small { font-weight: 400; }
+.next-steps { margin: 0; padding-left: 1.3rem; display: grid; gap: 0.45rem; }
+.next-steps a { font-weight: 600; color: var(--gov); }
+.next-steps small { display: block; font-size: var(--fs-0); color: var(--ink-3); }
+.next-tools { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.8rem; }
+.chip { display: inline-block; font: inherit; font-size: var(--fs-0); padding: 0.35rem 0.7rem; border: 1px solid var(--rule-soft); background: var(--sheet); color: var(--ink); text-decoration: none; cursor: pointer; border-radius: 2px; }
+.chip:hover { border-color: var(--rule); background: var(--label); }
+.chip[aria-pressed='true'] { border-color: var(--seal); color: var(--seal); }
+.next-recent ul, .my-list { list-style: none; margin: 0; padding: 0; }
+.next-recent li, .my-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; padding: 0.4rem 0; border-bottom: 1px dotted var(--rule-soft); font-size: var(--fs-1); }
+.next-recent li a, .my-list li a { color: var(--gov); overflow-wrap: anywhere; min-width: 0; }
+.next-recent li small, .my-list li small { color: var(--ink-3); font-size: 0.78rem; margin-left: auto; }
+.my-tag { font-size: 0.75rem; background: var(--label); padding: 0.1rem 0.45rem; font-weight: 600; white-space: nowrap; }
+.my-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.my-empty { font-size: var(--fs-1); color: var(--ink-2); margin: 0; }
+.tbl.cmp { min-width: 0; }
+.tbl.cmp tr.on td { background: var(--warn-bg); font-weight: 700; }
+.today { margin: 1rem 0 0.4rem; border: 2px solid var(--rule); background: #fff; padding: 0.7rem 0.9rem; }
+.today-h { display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: baseline; margin: 0 0 0.4rem; font-family: var(--serif); font-weight: 700; }
+.today-at { font-family: var(--sans); font-weight: 400; font-size: var(--fs-0); color: var(--ink-2); }
+.today-list { list-style: none; margin: 0; padding: 0; }
+.today-list li { display: flex; gap: 0.7rem; padding: 0.3rem 0; border-top: 1px dotted var(--rule-soft); font-size: var(--fs-1); align-items: baseline; }
+.today-list li .num { flex: none; font-size: 0.8rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.today-list li a { overflow-wrap: anywhere; min-width: 0; }
+.today-list li.is-today .num { color: var(--seal); font-weight: 700; }
+.subs-src, .subs-next, .subs-none { font-size: var(--fs-0); color: var(--ink-2); }
+.tbl.subs { min-width: 0; }
+.tbl.subs td small { display: block; font-size: 0.75rem; color: var(--ink-3); }
+.tbl.subs tr.is-open td:first-child { box-shadow: inset 3px 0 0 var(--seal); }
+@media (max-width: 520px) {
+  .next-recent li small, .my-list li small { margin-left: 0; }
+}
+.tbl.subs td.num { white-space: nowrap; }
+@media (max-width: 520px) { .tbl.subs { font-size: 0.8125rem; } .tbl.subs th, .tbl.subs td { padding: 0.4rem 0.45rem; } }

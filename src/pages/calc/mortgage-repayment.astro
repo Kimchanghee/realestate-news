@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Crumbs from '../../components/Crumbs.astro';
 import Faq from '../../components/Faq.astro';
 import Related from '../../components/Related.astro';
+import CalcNext from '../../components/CalcNext.astro';
 import MoneyField from '../../components/MoneyField.astro';
 import NumField from '../../components/NumField.astro';
 import AdSlot from '../../components/AdSlot.astro';
@@ -95,6 +96,7 @@ const ld = [
       <div data-chart set:html={chart}></div>
       <figcaption data-out="chartCap">연도별 원금(먹색)·이자(빗금) — 원리금균등, 가로축 = 경과 연수</figcaption>
     </figure>
+    <CalcNext tool="mortgage_repayment" path={path} />
   </article>
 
   <AdSlot id="calc-below" />

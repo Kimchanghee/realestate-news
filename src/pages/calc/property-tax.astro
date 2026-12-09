@@ -4,6 +4,7 @@ import Crumbs from '../../components/Crumbs.astro';
 import Basis from '../../components/Basis.astro';
 import Faq from '../../components/Faq.astro';
 import Related from '../../components/Related.astro';
+import CalcNext from '../../components/CalcNext.astro';
 import MoneyField from '../../components/MoneyField.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { calcProperty } from '../../lib/calc/property.ts';
@@ -91,6 +92,7 @@ const ld = [
         <Basis items={[basis.propertyTax]} extra="지역자원시설세(소방분)와 과세표준상한제는 계산하지 않습니다." />
       </div>
     </div>
+    <CalcNext tool="property_tax" path={path} />
   </article>
 
   <AdSlot id="calc-below" />

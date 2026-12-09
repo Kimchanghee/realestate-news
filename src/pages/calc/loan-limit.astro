@@ -4,6 +4,7 @@ import Crumbs from '../../components/Crumbs.astro';
 import Basis from '../../components/Basis.astro';
 import Faq from '../../components/Faq.astro';
 import Related from '../../components/Related.astro';
+import CalcNext from '../../components/CalcNext.astro';
 import MoneyField from '../../components/MoneyField.astro';
 import NumField from '../../components/NumField.astro';
 import AdSlot from '../../components/AdSlot.astro';
@@ -135,6 +136,7 @@ const ld = [
         <Basis items={[basis.lending]} extra="한도 계산 원리금은 백만원 단위로 내림했습니다." />
       </div>
     </div>
+    <CalcNext tool="loan_limit" path={path} />
   </article>
 
   <AdSlot id="calc-below" />

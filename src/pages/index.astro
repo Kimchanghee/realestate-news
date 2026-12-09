@@ -8,6 +8,8 @@ import { calcAcquisition } from '../lib/calc/acquisition.ts';
 import { fmtWon, fmtKorean } from '../lib/calc/util.ts';
 import { LENDING, CHECKED } from '../lib/rules.ts';
 import baseRate from '../data/base-rate.json';
+import refresh from '../data/refresh-status.json';
+import { getSchedule, APPLYHOME_URL } from '../lib/applyhome.ts';
 import { webPage } from '../lib/ld.ts';
 import { site } from '../site.config.ts';
 
@@ -19,6 +21,22 @@ const title = '집계산서 – 취득세·중개보수·전월세 전환·DSR·
 const description = `주택 취득세, 중개보수, 전월세 전환율(현재 상한 ${cap.toFixed(2)}%), DSR·LTV 대출 한도, 주담대 상환액, 재산세를 현행 법령·고시와 한국은행 기준금리로 계산하는 무료 서식입니다. 모든 결과에 근거 조문과 기준일을 붙이고, 입력값은 서버로 보내지 않습니다. 회원가입도 필요 없습니다.`;
 const q = calcAcquisition({ price: 500_000_000, houses: 1, regulated: false, over85: false, temporary: false, firstHome: false, firstHomeSmall: false });
 if (!q.ok) throw new Error();
+// 오늘 바뀐 것: 저장소에 있는 자료(기준금리 이력·갱신 기록·가이드 수정일)로만 만든다.
+const hist = baseRate.history;
+const prev = hist.length > 1 ? hist[1] : null;
+const delta = prev ? Math.round((hist[0].rate - prev.rate) * 100) / 100 : null;
+const kst = (iso: string) => new Date(new Date(iso).getTime() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+const lastRefresh = refresh.baseRate?.ok && refresh.baseRate.at ? kst(refresh.baseRate.at) : null;
+const allGuides = (await getCollection('guides')).sort((a, b) => (a.data.updated < b.data.updated ? 1 : -1));
+const newestGuide = allGuides[0];
+const changes: { date: string; text: string; href: string }[] = [];
+if (prev && delta !== null && delta !== 0) {
+  changes.push({ date: hist[0].date, text: `한국은행 기준금리 ${prev.rate.toFixed(2)}% → ${hist[0].rate.toFixed(2)}% (${delta > 0 ? '+' : ''}${delta.toFixed(2)}%p)`, href: '/data/conversion-rate-cap/' });
+  changes.push({ date: hist[0].date, text: `전월세 전환율 상한 ${conversionCap(prev.rate).toFixed(2)}% → ${cap.toFixed(2)}%`, href: '/calc/jeonse-conversion/' });
+}
+if (newestGuide) changes.push({ date: newestGuide.data.updated, text: `가이드 수정: ${newestGuide.data.h1}`, href: `/guide/${newestGuide.id}/` });
+const sched = await getSchedule();
+const formTitle = Object.fromEntries(FORMS.map((f) => [f.path, f.short]));
 const ld = [webPage({ name: site.name, path: '/', description, dateModified: updated })];
 ---
 <Base title={title} description={description} path="/" og="/og/default.png" ld={ld} pageType="home" modified={updated}>
@@ -28,6 +46,16 @@ const ld = [webPage({ name: site.name, path: '/', description, dateModified: upd
     <p class="lead" data-answer>
       <strong>{baseRate.asOf} 확인 기준 전월세 전환율 상한은 {cap.toFixed(2)}%, 한국은행 기준금리는 {br.toFixed(2)}%</strong>입니다. 집계산서는 취득세·중개보수·전월세 전환·대출 한도·상환액·재산세 6개 서식을 법제처 원문과 대조한 요율로 계산하고, 결과마다 근거 조문과 기준일을 붙입니다.
     </p>
+
+    <div class="today" aria-labelledby="today-h">
+      <p class="today-h" id="today-h"><span data-today-label>최근 바뀐 것</span>{lastRefresh && <span class="today-at">자료 확인 {lastRefresh} (한국시간)</span>}{!lastRefresh && <span class="today-at">확인일 {baseRate.asOf}</span>}</p>
+      {changes.length > 0 && (
+        <ul class="today-list">
+          {changes.map((c) => (<li data-date={c.date}><span class="num">{c.date}</span><a href={c.href}>{c.text}</a></li>))}
+          {sched && <li data-date={sched.today}><span class="num">{sched.fetchedAt.slice(0, 10)}</span><a href="#subs">청약 접수 중·예정 단지 {sched.rows.length}곳 (청약홈 공고 기준)</a></li>}
+        </ul>
+      )}
+    </div>
 
     <h2 class="vh">오늘 적용되는 기준값</h2>
     <dl class="kv">
@@ -39,6 +67,34 @@ const ld = [webPage({ name: site.name, path: '/', description, dateModified: upd
       <div><dt>중개보수 매매 상한</dt><dd>0.4~0.7%</dd><dd class="meta">시행규칙 별표1, 임대차 0.3~0.6%</dd></div>
     </dl>
   </section>
+
+  <section class="sheet my" id="my-calcs" aria-labelledby="my-h" data-names={JSON.stringify(formTitle)}>
+    <h2 id="my-h" class="part" style="margin-top:0">내 계 산 기 록</h2>
+    <p class="my-empty" data-my-empty>서식에서 계산하면 마지막 입력값과 결과 요약이 여기에 남습니다. 이 브라우저에만 저장되고 서버로 보내지 않습니다. 자주 쓰는 서식은 결과 아래 ☆ 버튼으로 즐겨찾기 하세요.</p>
+    <div class="my-favs" data-my-favs hidden><p class="next-sub">즐겨찾는 서식</p><ul class="my-chips"></ul></div>
+    <div data-my-hist hidden>
+      <p class="next-sub">최근 계산 (최대 20건)</p>
+      <ul class="my-list"></ul>
+      <p><button type="button" class="chip" data-my-clear>기록 모두 지우기</button></p>
+    </div>
+  </section>
+
+  {sched && (
+    <section class="sheet" id="subs" aria-labelledby="subs-h">
+      <h2 id="subs-h" style="margin-top:0">접수 중·예정 아파트 청약 일정</h2>
+      <p class="subs-src">출처: <a href={APPLYHOME_URL} rel="noopener" target="_blank">청약홈 APT 분양정보</a> · {sched.fetchedAt} 확인 · 접수가 끝난 단지는 화면에서 자동으로 숨깁니다. 자격·공급 세대는 반드시 모집공고문에서 확인하세요.</p>
+      <div class="tbl-wrap">
+        <table class="tbl subs">
+          <thead><tr><th scope="col">단지명 (지역)</th><th scope="col">청약 접수</th><th scope="col">당첨 발표</th></tr></thead>
+          <tbody>
+            {sched.rows.map((r) => (<tr data-end={r.end} data-start={r.start}><td>{r.name}<small>{r.region} · {r.kind} · {r.supply}</small></td><td class="num">{r.start.slice(5)} ~ {r.end.slice(5)}</td><td class="num">{r.winner.slice(5)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+      <p class="subs-none" data-subs-none hidden>지금 이 목록의 단지는 모두 접수가 끝났습니다. 최신 일정은 청약홈에서 확인하세요.</p>
+      <p class="subs-next">당첨 뒤 드는 돈: <a href="/calc/acquisition-tax/">취득세</a> · <a href="/calc/loan-limit/">잔금 대출 한도</a> · <a href="/calc/mortgage-repayment/">월 상환액</a></p>
+    </section>
+  )}
 
   <section class="sheet">
     <p class="part">서 식 목 록</p>
@@ -104,6 +160,45 @@ const ld = [webPage({ name: site.name, path: '/', description, dateModified: upd
 </Base>
 
 <script>
+  import { readHistory, readFavs, clearHistory } from '../lib/memory.ts';
+  const kstToday = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  // 오늘 날짜 항목 표시
+  let anyToday = false;
+  document.querySelectorAll<HTMLElement>('.today-list li[data-date]').forEach((li) => { if (li.dataset.date === kstToday) { li.classList.add('is-today'); anyToday = true; } });
+  if (anyToday) { const l = document.querySelector('[data-today-label]'); if (l) l.textContent = '오늘 바뀐 것'; }
+  // 청약 일정: 접수 끝난 단지 숨기기, 접수 중 표시
+  const subRows = document.querySelectorAll<HTMLElement>('.subs tbody tr');
+  let live = 0;
+  subRows.forEach((tr) => {
+    const end = tr.dataset.end ?? '', start = tr.dataset.start ?? '';
+    if (end < kstToday) { tr.hidden = true; return; }
+    live++;
+    if (start <= kstToday) tr.classList.add('is-open');
+  });
+  if (subRows.length && !live) (document.querySelector('[data-subs-none]') as HTMLElement).hidden = false;
+  // 내 계산 기록·즐겨찾기
+  const NAMES: Record<string, string> = JSON.parse(document.getElementById('my-calcs')!.dataset.names || '{}');
+  const paintMy = () => {
+    const hist = readHistory();
+    const favs = readFavs().filter((p) => NAMES[p]);
+    const histBox = document.querySelector<HTMLElement>('[data-my-hist]')!;
+    const favBox = document.querySelector<HTMLElement>('[data-my-favs]')!;
+    (document.querySelector('[data-my-empty]') as HTMLElement).hidden = hist.length > 0 || favs.length > 0;
+    const fu = favBox.querySelector('ul')!; fu.replaceChildren();
+    for (const p of favs) { const li = document.createElement('li'); const a = document.createElement('a'); a.href = p; a.className = 'chip'; a.textContent = `★ ${NAMES[p]}`; li.append(a); fu.append(li); }
+    favBox.hidden = !favs.length;
+    const hu = histBox.querySelector('ul')!; hu.replaceChildren();
+    for (const h of hist) {
+      const li = document.createElement('li');
+      const tag = document.createElement('span'); tag.className = 'my-tag'; tag.textContent = NAMES[h.path] ?? h.title;
+      const a = document.createElement('a'); a.href = h.path + h.q; a.textContent = h.summary;
+      const t = document.createElement('small'); t.textContent = new Date(h.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      li.append(tag, a, t); hu.append(li);
+    }
+    histBox.hidden = !hist.length;
+  };
+  paintMy();
+  document.querySelector('[data-my-clear]')?.addEventListener('click', () => { clearHistory(); paintMy(); });
   import { calcAcquisition } from '../lib/calc/acquisition.ts';
   import { fmtWon, fmtKorean } from '../lib/calc/util.ts';
   import { wire, money, out, clearErrors, fieldError } from '../lib/client.ts';

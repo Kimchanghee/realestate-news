@@ -4,6 +4,7 @@ import Crumbs from '../../components/Crumbs.astro';
 import Basis from '../../components/Basis.astro';
 import Faq from '../../components/Faq.astro';
 import Related from '../../components/Related.astro';
+import CalcNext from '../../components/CalcNext.astro';
 import MoneyField from '../../components/MoneyField.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { calcAcquisition } from '../../lib/calc/acquisition.ts';
@@ -44,6 +45,17 @@ const ld = [
   breadcrumb([{ name: '홈', path: '/' }, { name: form.title, path }]),
   faqPage(faq),
 ];
+const CMP = [
+  { key: 'h1', label: '1주택 (비조정 2주택·일시적 2주택 포함)', houses: 1, regulated: false },
+  { key: 'h2r', label: '2주택 · 조정대상지역', houses: 2, regulated: true },
+  { key: 'h3', label: '3주택 · 비조정대상지역', houses: 3, regulated: false },
+  { key: 'h3r', label: '3주택 · 조정대상지역 / 4주택 이상', houses: 3, regulated: true },
+] as const;
+const cmp = CMP.map((c) => {
+  const r = calcAcquisition({ price: 500_000_000, houses: c.houses, regulated: c.regulated, over85: false, temporary: false, firstHome: false, firstHomeSmall: false });
+  if (!r.ok) throw new Error('cmp');
+  return { ...c, rate: r.acqRate, total: r.total };
+});
 const modeLabel = { general: '일반세율', surcharge8: '중과 8%', surcharge12: '중과 12%' } as const;
 ---
 <Base title={title} description={description} path={path} og={form.og} ld={ld} pageType="calc" modified={form.updated}>
@@ -112,6 +124,19 @@ const modeLabel = { general: '일반세율', surcharge8: '중과 8%', surcharge1
         <Basis items={[basis.acquisition, basis.firstHome]} />
       </div>
     </div>
+    <div class="cmp-box">
+      <p class="next-h">같은 집값, 주택 수별 비교</p>
+      <div class="tbl-wrap">
+        <table class="tbl cmp">
+          <caption>취득가액 <span data-out="cmpPrice">5억원</span> · <span data-out="cmpArea">85㎡ 이하</span> 기준 (감면 제외)</caption>
+          <thead><tr><th scope="col">구분</th><th scope="col">취득세율</th><th scope="col">납부 합계</th></tr></thead>
+          <tbody>
+            {cmp.map((c) => (<tr data-cmp={c.key}><td>{c.label}</td><td class="num" data-out={`cmpRate-${c.key}`}>{fmtPct(c.rate)}</td><td class="num" data-out={`cmpTotal-${c.key}`}>{fmtWon(c.total)}</td></tr>))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <CalcNext tool="acquisition_tax" path={path} />
   </article>
 
   <AdSlot id="calc-below" />
@@ -216,5 +241,17 @@ const modeLabel = { general: '일반세율', surcharge8: '중과 8%', surcharge1
     if (houses === 2 && checked(form, 'temporary') && radio(form, 'regulated') !== '1') notes.push('비조정대상지역 2주택은 일시적 여부와 관계없이 일반세율입니다.');
     if (r.mode !== 'general') notes.push('중과 대상입니다. 주택 수 산정 예외(공시가격 1억원 이하 등)에 해당하는지 확인하세요.');
     out(desk, 'note', notes.join(' '));
+    const price = money(form, 'price');
+    const over85 = checked(form, 'over85');
+    out(document, 'cmpPrice', fmtKorean(price));
+    out(document, 'cmpArea', over85 ? '85㎡ 초과' : '85㎡ 이하');
+    for (const [key, h, reg] of [['h1', 1, false], ['h2r', 2, true], ['h3', 3, false], ['h3r', 3, true]] as const) {
+      const c = calcAcquisition({ price, houses: h, regulated: reg, over85, temporary: false, firstHome: false, firstHomeSmall: false });
+      if (!c.ok) continue;
+      out(document, `cmpRate-${key}`, fmtPct(c.acqRate));
+      out(document, `cmpTotal-${key}`, fmtWon(c.total));
+      const mine = r.mode === 'general' ? 'h1' : r.mode === 'surcharge12' ? 'h3r' : houses === 2 ? 'h2r' : 'h3';
+      document.querySelector(`[data-cmp="${key}"]`)?.classList.toggle('on', key === mine);
+    }
   });
 </script>
