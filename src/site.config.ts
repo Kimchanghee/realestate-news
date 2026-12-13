@@ -1,6 +1,7 @@
 // Site-wide configuration. Public, non-secret values only.
 // Analytics / verification IDs come from PUBLIC_* env vars at build time (see .env.example).
 
+import monetization from './data/monetization.json';
 const env = (import.meta as any).env ?? {};
 
 export const site = {
@@ -15,6 +16,8 @@ export const site = {
   lang: 'ko',
   ga4Id: (env.PUBLIC_GA4_ID as string) || '',
   gscVerification: (env.PUBLIC_GSC_VERIFICATION as string) || '',
+  /** 새 애드센스 계정(withchcompany)의 ca-pub-… 값. 비어 있으면 계정 메타·로더·광고단위가 모두 꺼진다. */
+  adsenseClient: (env.PUBLIC_ADSENSE_CLIENT as string) || monetization.adsenseClient || '',
   naverVerification: (env.PUBLIC_NAVER_VERIFICATION as string) || '117446f3f8d3a8a5c396ffaf58d01309ae802ef3',
   contactEmail: 'contact@korearealestatenews.online',
   // IndexNow key; the matching key file is public/<key>.txt

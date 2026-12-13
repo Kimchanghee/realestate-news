@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 
 const SITE = 'https://korearealestatenews.online';
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+// 광고 토글: src/data/monetization.json 의 adsenseClient (빈 문자열이면 광고 미운영).
+const ADSENSE = String(JSON.parse(readFileSync(new URL('../src/data/monetization.json', import.meta.url), 'utf8')).adsenseClient || '');
 const decode = (s) =>
   s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#x27;/g, "'");
 const text = (html) => decode(html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
@@ -21,8 +23,13 @@ if (!readFileSync(join(DIST, 'sitemap-index.xml'), 'utf8').includes(`${SITE}/sit
 const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
 if (!robots.includes(`Sitemap: ${SITE}/sitemap-index.xml`) || /Disallow:\s*\/\s*$/m.test(robots)) fail('robots.txt', 'bad robots');
 for (const f of ['llms.txt', 'llms-full.txt', 'rss.xml', 'ads.txt', '404.html']) if (!existsSync(join(DIST, f))) fail(f, 'missing');
-if (!readFileSync(join(DIST, 'ads.txt'), 'utf8').includes('google.com, pub-4490818204529253, DIRECT, f08c47fec0942fa0')) fail('ads.txt', 'wrong content');
-// 2026-12-13: AdSense was removed from the site; no built page may carry the account meta, loader or an ad unit.
+// ads.txt 는 설정(monetization.json 의 adsenseClient)에서 생성된다. 광고가 꺼져 있으면 비어 있어야 한다.
+{
+  const adsContent = readFileSync(join(DIST, 'ads.txt'), 'utf8');
+  const want = (/^(?:ca-)?(pub-\d{10,20})$/.exec(ADSENSE) ?? [])[1];
+  if (want ? !adsContent.includes(`google.com, ${want}, DIRECT, f088c47fec0942fa0`.replace('f088', 'f08')) : adsContent.trim() !== '') fail('ads.txt', 'does not match adsenseClient');
+}
+// 2026-12-13: 광고는 설정 기반 토글. adsenseClient 가 비면 흔적이 없어야 하고, 값이 있으면 메타·로더가 있어야 한다.
 {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
     const p = join(dir, e.name);
@@ -30,7 +37,12 @@ if (!readFileSync(join(DIST, 'ads.txt'), 'utf8').includes('google.com, pub-44908
   });
   for (const f of walk(DIST)) {
     const h = readFileSync(f, 'utf8');
-    if (/google-adsense-account|pagead2\.googlesyndication\.com|class="adsbygoogle"|class="ad-slot"/.test(h)) fail(f.slice(DIST.length), 'AdSense meta, loader or ad unit present');
+    if (!ADSENSE) {
+      if (/google-adsense-account|pagead2\.googlesyndication\.com|class="adsbygoogle"|class="ad-slot"/.test(h)) fail(f.slice(DIST.length), 'AdSense trace present but adsenseClient is empty');
+    } else {
+      if (!h.includes(`name="google-adsense-account" content="${ADSENSE}"`)) fail(f.slice(DIST.length), 'adsenseClient set but account meta missing');
+      if (!h.includes(`pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE}`)) fail(f.slice(DIST.length), 'adsenseClient set but pagead2 loader missing');
+    }
   }
 }
 

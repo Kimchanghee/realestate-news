@@ -54,6 +54,11 @@ const consentRegions = JSON.stringify(site.consentDeniedRegions);
     <meta name="twitter:image" content={ogImage} />
     {site.naverVerification && <meta name="naver-site-verification" content={site.naverVerification} />}
     {site.gscVerification && <meta name="google-site-verification" content={site.gscVerification} />}
+    {/* 새 애드센스(withchcompany) 코드: monetization.json 의 adsenseClient 가 비어 있으면 한 줄도 출력되지 않는다. */}
+    {site.adsenseClient && <meta name="google-adsense-account" content={site.adsenseClient} />}
+    {site.adsenseClient && (
+      <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClient}`} crossorigin="anonymous"></script>
+    )}
     <script is:inline define:vars={{ ga4Id: site.ga4Id, consentRegions: JSON.parse(consentRegions) }}>
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
