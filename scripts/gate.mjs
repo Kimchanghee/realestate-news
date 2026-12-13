@@ -1,6 +1,6 @@
 // Publish gate: checks every URL in dist/sitemap-0.xml (plus 404) against CONTRACT §4.
 // Usage: pnpm build && pnpm gate   (exit 1 on any failure)
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +22,17 @@ const robots = readFileSync(join(DIST, 'robots.txt'), 'utf8');
 if (!robots.includes(`Sitemap: ${SITE}/sitemap-index.xml`) || /Disallow:\s*\/\s*$/m.test(robots)) fail('robots.txt', 'bad robots');
 for (const f of ['llms.txt', 'llms-full.txt', 'rss.xml', 'ads.txt', '404.html']) if (!existsSync(join(DIST, f))) fail(f, 'missing');
 if (!readFileSync(join(DIST, 'ads.txt'), 'utf8').includes('google.com, pub-4490818204529253, DIRECT, f08c47fec0942fa0')) fail('ads.txt', 'wrong content');
+// 2026-12-13: AdSense was removed from the site; no built page may carry the account meta, loader or an ad unit.
+{
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = join(dir, e.name);
+    return e.isDirectory() ? walk(p) : e.name.endsWith('.html') ? [p] : [];
+  });
+  for (const f of walk(DIST)) {
+    const h = readFileSync(f, 'utf8');
+    if (/google-adsense-account|pagead2\.googlesyndication\.com|class="adsbygoogle"|class="ad-slot"/.test(h)) fail(f.slice(DIST.length), 'AdSense meta, loader or ad unit present');
+  }
+}
 
 const PLACEHOLDER = /lorem ipsum|\bTODO\b|\bTBD\b|placeholder text|준비 ?중입니다|xxx+|\{\{|undefined|NaN원|\[object Object\]/i;
 let pages = 0;

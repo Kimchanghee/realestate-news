@@ -6,7 +6,6 @@ import Faq from '../../components/Faq.astro';
 import Related from '../../components/Related.astro';
 import CalcNext from '../../components/CalcNext.astro';
 import MoneyField from '../../components/MoneyField.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { calcProperty } from '../../lib/calc/property.ts';
 import { fmtWon, fmtKorean, fmtPct } from '../../lib/calc/util.ts';
 import { basis } from '../../lib/rules.ts';
@@ -95,7 +94,6 @@ const ld = [
     <CalcNext tool="property_tax" path={path} />
   </article>
 
-  <AdSlot id="calc-below" />
 
   <section class="sheet prose">
     <h2>재산세 세율표는 어떻게 되나요?</h2>

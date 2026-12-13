@@ -7,7 +7,6 @@ import Related from '../../components/Related.astro';
 import CalcNext from '../../components/CalcNext.astro';
 import MoneyField from '../../components/MoneyField.astro';
 import NumField from '../../components/NumField.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { calcConversion, conversionCap } from '../../lib/calc/conversion.ts';
 import { fmtWon, fmtKorean } from '../../lib/calc/util.ts';
 import { basis } from '../../lib/rules.ts';
@@ -97,7 +96,6 @@ const ld = [
     <CalcNext tool="jeonse_conversion" path={path} />
   </article>
 
-  <AdSlot id="calc-below" />
 
   <section class="sheet prose">
     <h2>전환율 상한은 어떻게 계산하나요?</h2>

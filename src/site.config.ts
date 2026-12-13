@@ -16,16 +16,11 @@ export const site = {
   ga4Id: (env.PUBLIC_GA4_ID as string) || '',
   gscVerification: (env.PUBLIC_GSC_VERIFICATION as string) || '',
   naverVerification: (env.PUBLIC_NAVER_VERIFICATION as string) || '117446f3f8d3a8a5c396ffaf58d01309ae802ef3',
-  adsenseClient: 'ca-pub-4490818204529253',
-  // Enable only after publisher account and required certified CMP are verified.
-  adsEnabled: (import.meta.env.PUBLIC_ADS_ENABLED ?? 'true') !== 'false',
   contactEmail: 'contact@korearealestatenews.online',
   // IndexNow key; the matching key file is public/<key>.txt
   indexNowKey: '9d4f933b26315f835a969b509128ba5a',
   // Affiliate URLs: empty until the owner signs up. Empty = neutral official links only.
   affiliates: {} as Record<string, string>,
-  // AdSense manual ad-slot IDs (numeric strings from the AdSense UI). Empty = no reserved unit rendered.
-  adSlots: { 'calc-below': '', 'guide-top': '', 'guide-mid': '', 'guide-end': '', 'home-mid': '' } as Record<string, string>,
   // Consent Mode v2: regions defaulting to denied (EEA + UK + CH)
   consentDeniedRegions: [
     'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'GR', 'HU', 'IS', 'IE', 'IT', 'LV', 'LI',

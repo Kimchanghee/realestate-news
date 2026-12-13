@@ -6,7 +6,6 @@ import Related from '../../components/Related.astro';
 import CalcNext from '../../components/CalcNext.astro';
 import MoneyField from '../../components/MoneyField.astro';
 import NumField from '../../components/NumField.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { calcRepayment, METHOD_LABEL, type Method, type RepayResult } from '../../lib/calc/repayment.ts';
 import { fmtWon, fmtKorean } from '../../lib/calc/util.ts';
 import { yearlyBars } from '../../lib/chart.ts';
@@ -99,7 +98,6 @@ const ld = [
     <CalcNext tool="mortgage_repayment" path={path} />
   </article>
 
-  <AdSlot id="calc-below" />
 
   <section class="sheet prose">
     <h2>상환 방식별 계산 공식은?</h2>

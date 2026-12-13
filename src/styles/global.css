@@ -185,11 +185,6 @@ p { margin: 0 0 1rem; }
 .changelog { font-size: 0.8125rem; color: var(--ink-2); border-top: 1px dashed var(--rule-soft); padding-top: 0.6rem; margin-top: 1.4rem; }
 .meta-line { font-size: var(--fs-0); color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin: 0 0 1rem; }
 
-/* 광고 자리: 높이 예약으로 레이아웃 이동 방지 */
-.ad-slot { margin: 1.6rem 0; min-height: 280px; border: 1px dashed var(--rule-soft); display: flex; flex-direction: column; }
-.ad-slot > span { font-size: 0.6875rem; color: var(--ink-3); padding: 0.2rem 0.5rem; letter-spacing: 0.1em; }
-.ad-slot ins { flex: 1; }
-
 /* SVG 차트 */
 .chart { margin: 0.8rem 0; }
 .chart figcaption { font-size: var(--fs-0); color: var(--ink-2); }
@@ -232,7 +227,7 @@ p { margin: 0 0 1rem; }
   * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
 @media print {
-  .mast .toc, .ad-slot, .foot, .skip { display: none !important; }
+  .mast .toc, .foot, .skip { display: none !important; }
   body { background: #fff; }
   .sheet { border: 0; }
 }
@@ -242,8 +237,6 @@ p { margin: 0 0 1rem; }
   --paper: #edf3ef; --sheet: #ffffff; --rule-soft: #c2d3c9;
   --label: #e2eee7; --label-ink: #1f2b25; --gov: #0b6e4f; --ok: #0b6e4f;
 }
-.ad-slot { margin: 1.75rem 0; padding: .5rem 0; border-top: 1px solid var(--rule-soft); }
-.ad-slot > span { display: block; font-size: var(--fs-0); color: var(--ink-3); margin-bottom: .25rem; }
 
 /* ===== Responsive tables, figures and narrow-screen nav (2026-12-05) =====
    Goal: no table or image ever needs sideways scrolling, on 320/375/768/1280.

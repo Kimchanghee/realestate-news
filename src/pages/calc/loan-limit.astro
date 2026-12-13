@@ -7,7 +7,6 @@ import Related from '../../components/Related.astro';
 import CalcNext from '../../components/CalcNext.astro';
 import MoneyField from '../../components/MoneyField.astro';
 import NumField from '../../components/NumField.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { calcLoan } from '../../lib/calc/loan.ts';
 import { fmtWon, fmtKorean } from '../../lib/calc/util.ts';
 import { basis, LENDING } from '../../lib/rules.ts';
@@ -139,7 +138,6 @@ const ld = [
     <CalcNext tool="loan_limit" path={path} />
   </article>
 
-  <AdSlot id="calc-below" />
 
   <section class="sheet prose">
     <h2>DSR 한도는 어떻게 계산하나요?</h2>

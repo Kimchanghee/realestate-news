@@ -54,7 +54,6 @@ const consentRegions = JSON.stringify(site.consentDeniedRegions);
     <meta name="twitter:image" content={ogImage} />
     {site.naverVerification && <meta name="naver-site-verification" content={site.naverVerification} />}
     {site.gscVerification && <meta name="google-site-verification" content={site.gscVerification} />}
-    <meta name="google-adsense-account" content={site.adsenseClient} />
     <script is:inline define:vars={{ ga4Id: site.ga4Id, consentRegions: JSON.parse(consentRegions) }}>
       window.dataLayer = window.dataLayer || [];
       window.gtag = function () { window.dataLayer.push(arguments); };
@@ -67,7 +66,6 @@ const consentRegions = JSON.stringify(site.consentDeniedRegions);
       window.trackTool = function (name) { if (sent[name]) return; sent[name] = 1; if (window.__ga4) gtag('event', 'tool_used', { tool_name: name }); };
     </script>
     {site.ga4Id && <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.ga4Id}`}></script>}
-    <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClient}`} crossorigin="anonymous"></script>
     <script type="application/ld+json" set:html={ldJson} />
   </head>
   <body data-page-type={pageType}>
@@ -104,7 +102,7 @@ const consentRegions = JSON.stringify(site.consentDeniedRegions);
             {site.name}는 공개된 법령·고시와 한국은행 기준금리로 부동산 거래·보유 비용을 계산하는 참고용 서식입니다.
             세무·법률·대출 상담이 아니며, 실제 세액과 한도는 관할 지자체·금융회사·세무 전문가의 확인이 최종입니다.
           </p>
-          <p class="disc">광고 고지: 이 사이트는 Google AdSense 광고를 게재합니다. 현재 제휴(수수료) 링크는 없으며, 생기면 해당 링크 옆과 이 자리에 표시합니다.</p>
+          <p class="disc">광고 고지: 이 사이트는 현재 광고를 게재하지 않습니다. 제휴(수수료) 링크는 없으며, 생기면 해당 링크 옆에 표시합니다.</p>
         </div>
         <div>
           <h2>안내</h2>
