@@ -4,7 +4,7 @@ import { type Locale } from '@/i18n';
 import { getChannelLocale } from '@/lib/channel-locale';
 import { articleI18n } from '@/lib/article-locale';
 
-export const runtime = 'edge';
+
 export const alt = 'Article preview';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
